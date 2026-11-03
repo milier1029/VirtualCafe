@@ -18,6 +18,8 @@
 #include "imgui_impl_opengl3.h"
 glm::vec3 coffeeMachineColor = 
 glm::vec3(0.72f, 0.74f, 0.76f);
+float chairOffsetX = 0.0f;
+bool isUIMode = false;
 const char* vertexShaderSource = R"(
 #version 330 core
 
@@ -709,8 +711,12 @@ float pitch = 0.0f;
 float lastX = 500.0f;
 float lastY = 350.0f;
 bool firstMouse = true;
-
 void mouse_callback(GLFWwindow* window, double xpos, double ypos) {
+    if (isUIMode) {
+        ImGuiIO& io = ImGui::GetIO();
+        io.MousePos = ImVec2((float)xpos, (float)ypos);
+        return;
+    }
     if (firstMouse) {
         lastX = (float)xpos;
         lastY = (float)ypos;
@@ -774,7 +780,7 @@ int main() {
     glEnable(GL_DEPTH_TEST);
 
 
-    //glfwSetCursorPosCallback(window, mouse_callback);
+    glfwSetCursorPosCallback(window, mouse_callback);
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 
 
@@ -898,9 +904,31 @@ int main() {
     float lastFrame = (float)glfwGetTime();
 
     while (!glfwWindowShouldClose(window)) {
+        // ===== 按 M 键切换 UI/视角 模式 =====
+        static bool mKeyPressed = false;
+        if (glfwGetKey(window, GLFW_KEY_M) == GLFW_PRESS) {
+            if (!mKeyPressed) {
+                isUIMode = !isUIMode; // 翻转状态
+                if (isUIMode) {
+                    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL); // 显示鼠标
+                }
+                else {
+                    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); // 隐藏鼠标
+                }
+                firstMouse = true; // 重置鼠标防跳帧
+                mKeyPressed = true;
+            }
+        }
+        if (glfwGetKey(window, GLFW_KEY_M) == GLFW_RELEASE) {
+            mKeyPressed = false;
+        }
+        // ===================================
+        // ======================================
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
+        ImGuiIO& io = ImGui::GetIO();
+        io.MouseDown[0] = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
         ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_Once);
 
         float currentFrame = (float)glfwGetTime();
@@ -1072,7 +1100,7 @@ int main() {
 
         // Right: separate the seating areas along the Z axis.
         drawTableStyle(VAO, shader, 4.65f, 3.6f, 2);
-        drawChair(VAO, shader, 4.65f, 5.05f);
+        drawChair(VAO, shader, 4.65f + chairOffsetX, 5.05f);
         drawChair(VAO, shader, 4.65f, 2.15f, true);
 
         drawTableStyle(VAO, shader, 5.00f, -2.25f, 0);
@@ -1133,6 +1161,7 @@ int main() {
 
         drawCupHandle(VAO, shader);
 
+        if (isUIMode) {
         ImGui::Begin("Virtual Cafe UI");
         ImGui::Text("UI Integration Success!");
         ImGui::Separator();
@@ -1143,13 +1172,24 @@ int main() {
 
         if (selectedObj == 1) {
             ImGui::TextColored(ImVec4(1, 1, 0, 1), "Coffee Machine Selected!");
-            if (ImGui::Button("Change Machine Color")) {
-                coffeeMachineColor = glm::vec3(1.0f, 0.0f, 0.0f);
+            if (ImGui::Button("Toggle Machine Color")) {
+                if (coffeeMachineColor.r == 1.0f) {
+                    coffeeMachineColor = glm::vec3(0.72f, 0.74f, 0.76f); // 原色
+                }
+                else {
+                    coffeeMachineColor = glm::vec3(1.0f, 0.0f, 0.0f);   // 红色
+                }
             }
         }
-        ImGui::End();
 
-        // 渲染 ImGui
+       
+     
+        ImGui::Separator();
+        ImGui::TextColored(ImVec4(0, 1, 1, 1), "Chair Interaction");
+        ImGui::SliderFloat("Move Chair X", &chairOffsetX, -2.0f, 2.0f);
+
+        ImGui::End();
+        }
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
