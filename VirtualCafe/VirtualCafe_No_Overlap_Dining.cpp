@@ -13,8 +13,11 @@
 #include <vector>
 #include <cmath>
 #include <algorithm>
-
-
+#include "imgui.h"
+#include "imgui_impl_glfw.h"
+#include "imgui_impl_opengl3.h"
+glm::vec3 coffeeMachineColor = 
+glm::vec3(0.72f, 0.74f, 0.76f);
 const char* vertexShaderSource = R"(
 #version 330 core
 
@@ -308,11 +311,11 @@ void drawCounter(GLuint VAO, GLuint shader) {
 
 
 void drawCoffeeMachine(GLuint VAO, GLuint shader) {
-    glm::vec3 silver(0.72f, 0.74f, 0.76f);
-    glm::vec3 black(0.10f, 0.10f, 0.11f);
+    
+    glm::vec3 silver = coffeeMachineColor;
     glm::vec3 dark(0.25f, 0.26f, 0.28f);
     glm::vec3 white(0.95f, 0.90f, 0.82f);
-
+    glm::vec3 black(0.10f, 0.10f, 0.11f);
     float x = 0.0f;
     float z = -6.65f;
 
@@ -761,12 +764,18 @@ int main() {
         glfwTerminate();
         return -1;
     }
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO(); (void)io;
+    ImGui::StyleColorsDark();
+    ImGui_ImplGlfw_InitForOpenGL(window, true);
+    ImGui_ImplOpenGL3_Init("#version 330");
 
     glEnable(GL_DEPTH_TEST);
 
 
-    glfwSetCursorPosCallback(window, mouse_callback);
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    //glfwSetCursorPosCallback(window, mouse_callback);
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 
 
 
@@ -889,7 +898,10 @@ int main() {
     float lastFrame = (float)glfwGetTime();
 
     while (!glfwWindowShouldClose(window)) {
-
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+        ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_Once);
 
         float currentFrame = (float)glfwGetTime();
         float deltaTime = currentFrame - lastFrame;
@@ -1120,6 +1132,26 @@ int main() {
         glBindVertexArray(0);
 
         drawCupHandle(VAO, shader);
+
+        ImGui::Begin("Virtual Cafe UI");
+        ImGui::Text("UI Integration Success!");
+        ImGui::Separator();
+
+        static int selectedObj = 0;
+        const char* objs[] = { "None", "Coffee Machine" };
+        ImGui::Combo("Select Object", &selectedObj, objs, IM_ARRAYSIZE(objs));
+
+        if (selectedObj == 1) {
+            ImGui::TextColored(ImVec4(1, 1, 0, 1), "Coffee Machine Selected!");
+            if (ImGui::Button("Change Machine Color")) {
+                coffeeMachineColor = glm::vec3(1.0f, 0.0f, 0.0f);
+            }
+        }
+        ImGui::End();
+
+        // 渲染 ImGui
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
         glfwSwapBuffers(window);
         glfwPollEvents();
