@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="VirtualCafe/VirtualCafe.vcxproj" />
+  <Project Path="VirtualCafe/VirtualCafe.vcxproj" Id="79d5ebbb-74cb-4d28-9349-516dd183b2d0" />
 </Solution>
