@@ -1161,7 +1161,7 @@ int main() {
 
         drawCupHandle(VAO, shader);
 
-        if (isUIMode) {
+      if (isUIMode) {
         ImGui::Begin("Virtual Cafe UI");
         ImGui::Text("UI Integration Success!");
         ImGui::Separator();
@@ -1189,7 +1189,7 @@ int main() {
         ImGui::SliderFloat("Move Chair X", &chairOffsetX, -2.0f, 2.0f);
 
         ImGui::End();
-        }
+      }
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
